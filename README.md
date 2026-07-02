@@ -191,7 +191,7 @@ The following classifiers were trained on a curated acoustic apiculture dataset 
 
 ### Step 1: Clone the Repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/apissync-6g-smart-apiculture.git
+git clone https://github.com/karthikreddyalidena/apissync-6g-smart-apiculture.git
 cd apissync-6g-smart-apiculture
 ```
 
@@ -259,7 +259,7 @@ git init
 git add .
 git commit -m "Initial ApisSync deployment"
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/apissync-6g-smart-apiculture.git
+git remote add origin https://github.com/karthikreddyalidena/apissync-6g-smart-apiculture.git
 git push -u origin main
 ```
 
@@ -338,7 +338,7 @@ Contributions are welcome! If you'd like to contribute to ApisSync:
 2. Create your feature branch: `git checkout -b feature/AmazingFeature`
 3. Commit your changes: `git commit -m 'Add AmazingFeature'`
 4. Push to the branch: `git push origin feature/AmazingFeature`
-5. Open a Pull Request
+5. Open a Pull Request at: https://github.com/karthikreddyalidena/apissync-6g-smart-apiculture/pulls
 
 ---
 
