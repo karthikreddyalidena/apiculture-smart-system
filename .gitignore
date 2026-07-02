@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# SQLite Database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Reports & Artifacts
+apiculture_mtech_thesis.pdf
+madhumitha_extracted.txt
+parsed_madhumitha.json
+
+# OS files
+.DS_Store
+Thumbs.db

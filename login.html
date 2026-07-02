@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ApisSync — Login | 6G Smart Apiculture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --amber:#ffb300;--cyan:#00e5ff;--green:#00e676;
+  --bg:#060d0a;--card:rgba(12,22,17,0.82);
+  --border:rgba(0,229,255,0.18);--glow:rgba(0,229,255,0.25);
+  --text:#f1f8f5;--muted:#7a9e90;
+}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);min-height:100vh;overflow:hidden;}
+#canvas-bg{position:fixed;inset:0;z-index:0;}
+
+/* ── Page layout ── */
+.page{position:relative;z-index:10;display:flex;min-height:100vh;}
+
+/* ── Left hero ── */
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4rem;gap:1.5rem;}
+.hero-logo{display:flex;align-items:center;gap:14px;margin-bottom:1rem;}
+.hero-logo .badge{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,var(--amber),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;font-weight:800;font-size:1.1rem;color:#060d0a;
+  box-shadow:0 0 24px rgba(0,229,255,0.4);
+}
+.hero-logo .title{font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;
+  background:linear-gradient(to right,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-logo .sub{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:3px;}
+.hero h1{font-family:'Outfit',sans-serif;font-size:3.2rem;font-weight:800;line-height:1.15;
+  background:linear-gradient(135deg,#fff 30%,var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{font-size:1.05rem;color:var(--muted);max-width:440px;line-height:1.7;}
+
+.stats-row{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:.5rem;}
+.stat-pill{background:rgba(0,229,255,0.07);border:1px solid var(--border);border-radius:40px;
+  padding:8px 20px;font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.stat-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ── Right card ── */
+.card-wrap{width:480px;display:flex;align-items:center;justify-content:center;padding:2.5rem;}
+.card{
+  width:100%;
+  background:var(--card);
+  backdrop-filter:blur(22px);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:2.5rem;
+  box-shadow:0 0 60px rgba(0,0,0,0.5),0 0 30px rgba(0,229,255,0.06);
+  animation:slideIn .6s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.card-tabs{display:flex;gap:0;background:rgba(255,255,255,0.04);border-radius:10px;padding:4px;margin-bottom:2rem;}
+.tab-btn{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);
+  font-family:'Inter',sans-serif;font-weight:600;font-size:.9rem;border-radius:7px;cursor:pointer;transition:.2s;}
+.tab-btn.active{background:rgba(0,229,255,0.12);color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,0.1);}
+
+.form-section{display:none;}
+.form-section.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.form-title{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:.4rem;}
+.form-sub{font-size:.85rem;color:var(--muted);margin-bottom:1.6rem;}
+
+.field{margin-bottom:1.1rem;}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+.field input{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Inter',sans-serif;font-size:.95rem;
+  transition:.25s;outline:none;
+}
+.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,0.08);}
+.field input::placeholder{color:var(--muted);}
+
+.submit-btn{
+  width:100%;padding:14px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--cyan),var(--green));
+  color:#060d0a;font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;
+  cursor:pointer;transition:.25s;margin-top:.5rem;
+  box-shadow:0 0 20px rgba(0,229,255,0.25);
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(0,229,255,0.4);}
+.submit-btn:active{transform:translateY(0);}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+.error-msg{
+  background:rgba(255,82,82,0.08);border:1px solid rgba(255,82,82,0.3);
+  border-radius:8px;padding:10px 14px;font-size:.85rem;color:#ff5252;margin-bottom:1rem;display:none;
+}
+.success-msg{
+  background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.3);
+  border-radius:8px;padding:10px 14px;font-size:.85rem;color:var(--green);margin-bottom:1rem;display:none;
+}
+
+.divider{display:flex;align-items:center;gap:12px;margin:1.2rem 0;color:var(--muted);font-size:.8rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.demo-badge{
+  background:rgba(255,179,0,0.07);border:1px solid rgba(255,179,0,0.25);border-radius:10px;
+  padding:10px 14px;font-size:.82rem;text-align:center;color:var(--amber);
+}
+.demo-badge b{cursor:pointer;text-decoration:underline;}
+
+/* ── spinner ── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(6,13,10,.4);
+  border-top-color:#060d0a;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:900px){
+  .hero{display:none;}
+  .card-wrap{width:100%;padding:2rem 1.5rem;}
+}
+</style>
+</head>
+<body>
+<canvas id="canvas-bg"></canvas>
+
+<div class="page">
+  <!-- Left Hero -->
+  <div class="hero">
+    <div class="hero-logo">
+      <div class="badge">6G</div>
+      <div>
+        <div class="title">ApisSync</div>
+        <span class="sub">6G Smart Apiculture Platform</span>
+      </div>
+    </div>
+    <h1>Intelligent Beehive<br>Management System</h1>
+    <p>Real-time hive telemetry, AI-driven pest detection, supply chain traceability and geospatial monitoring — all synchronized via 6G sub-THz edge computing nodes.</p>
+    <div class="stats-row">
+      <div class="stat-pill"><span class="dot"></span>6G Network: 0.8ms Latency</div>
+      <div class="stat-pill"><span class="dot"></span>99.5% Data Accuracy</div>
+      <div class="stat-pill"><span class="dot"></span>AI Pest Detection Live</div>
+    </div>
+  </div>
+
+  <!-- Right Login Card -->
+  <div class="card-wrap">
+    <div class="card">
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="form-section active" id="sec-login">
+        <div class="form-title">Welcome back</div>
+        <div class="form-sub">Sign in to access your apiary dashboard</div>
+        <div class="error-msg" id="login-err"></div>
+        <div class="field"><label>Email</label>
+          <input type="email" id="login-email" placeholder="admin@apis.com" autocomplete="email">
+        </div>
+        <div class="field"><label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="submit-btn" id="login-btn" onclick="doLogin()">Sign In to Dashboard</button>
+        <div class="divider">or try demo</div>
+        <div class="demo-badge">
+          Demo: <b onclick="fillDemo()">admin@apis.com</b> / <b onclick="fillDemo()">admin123</b>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="form-section" id="sec-register">
+        <div class="form-title">Create account</div>
+        <div class="form-sub">Set up your smart apiculture workspace</div>
+        <div class="error-msg" id="reg-err"></div>
+        <div class="success-msg" id="reg-ok"></div>
+        <div class="field"><label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Alex Beekeeper">
+        </div>
+        <div class="field"><label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com">
+        </div>
+        <div class="field"><label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Min 6 characters">
+        </div>
+        <button class="submit-btn" id="reg-btn" onclick="doRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════
+// Three.js 3D animated particle galaxy
+// ═══════════════════════════════════════
+const canvas = document.getElementById('canvas-bg');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setClearColor(0x060d0a,1);
+
+const scene  = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,2000);
+camera.position.set(0,0,120);
+
+// ── Hexagon grid in 3D space ──
+const hexGeo  = new THREE.BufferGeometry();
+const HEX_N   = 2400;
+const positions = new Float32Array(HEX_N*3);
+const colors    = new Float32Array(HEX_N*3);
+const sizes     = new Float32Array(HEX_N);
+const phases    = new Float32Array(HEX_N);
+
+for(let i=0;i<HEX_N;i++){
+  const r   = Math.random()*200 - 100;
+  const phi = Math.random()*Math.PI*2;
+  const theta = Math.random()*Math.PI;
+  positions[i*3]   = r * Math.sin(theta)*Math.cos(phi);
+  positions[i*3+1] = r * Math.sin(theta)*Math.sin(phi);
+  positions[i*3+2] = r * Math.cos(theta);
+  // Cyan/amber/green tones
+  const t = Math.random();
+  if(t<.5){  colors[i*3]=0;   colors[i*3+1]=0.9; colors[i*3+2]=1;   }  // cyan
+  else if(t<.8){ colors[i*3]=1; colors[i*3+1]=0.7; colors[i*3+2]=0; }   // amber
+  else{      colors[i*3]=0;   colors[i*3+1]=0.9; colors[i*3+2]=0.41;}  // green
+  sizes[i]  = Math.random()*2.5+0.5;
+  phases[i] = Math.random()*Math.PI*2;
+}
+
+hexGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+hexGeo.setAttribute('color',   new THREE.BufferAttribute(colors,3));
+hexGeo.setAttribute('size',    new THREE.BufferAttribute(sizes,1));
+
+const hexMat = new THREE.PointsMaterial({
+  size:.8, vertexColors:true, transparent:true,
+  opacity:.75, sizeAttenuation:true, depthWrite:false
+});
+const particles = new THREE.Points(hexGeo,hexMat);
+scene.add(particles);
+
+// ── Glowing torus rings ──
+const addRing = (rad,tube,clr,opacity=0.15)=>{
+  const g = new THREE.TorusGeometry(rad,tube,8,80);
+  const m = new THREE.MeshBasicMaterial({color:clr,transparent:true,opacity});
+  const mesh = new THREE.Mesh(g,m);
+  mesh.rotation.x = Math.PI/2 + Math.random()*0.4;
+  mesh.rotation.z = Math.random()*0.5;
+  scene.add(mesh);
+  return mesh;
+};
+const ring1 = addRing(55, .3, 0x00e5ff, .12);
+const ring2 = addRing(72, .2, 0xffb300, .09);
+const ring3 = addRing(90, .15,0x00e676, .07);
+
+// ── Connect lines (hexagonal lattice effect) ──
+const lineMat = new THREE.LineBasicMaterial({color:0x00e5ff,transparent:true,opacity:0.03});
+const lineGroup = new THREE.Group();
+scene.add(lineGroup);
+for(let i=0;i<80;i++){
+  const pts=[];
+  pts.push(new THREE.Vector3((Math.random()-0.5)*200,(Math.random()-0.5)*200,(Math.random()-0.5)*80));
+  pts.push(new THREE.Vector3((Math.random()-0.5)*200,(Math.random()-0.5)*200,(Math.random()-0.5)*80));
+  const lg = new THREE.BufferGeometry().setFromPoints(pts);
+  lineGroup.add(new THREE.Line(lg,lineMat));
+}
+
+// ── Mouse parallax ──
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=(e.clientX/window.innerWidth-.5)*2;
+  my=(e.clientY/window.innerHeight-.5)*2;
+});
+
+// ── Animate ──
+const clock = new THREE.Clock();
+(function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  particles.rotation.y = t*0.03;
+  particles.rotation.x = t*0.015;
+
+  ring1.rotation.z = t*0.08;
+  ring2.rotation.z = -t*0.05;
+  ring3.rotation.y = t*0.04;
+
+  // Pulsate opacity
+  hexMat.opacity = 0.55 + 0.2*Math.sin(t*0.5);
+
+  camera.position.x += (mx*15 - camera.position.x)*0.04;
+  camera.position.y += (-my*10 - camera.position.y)*0.04;
+  camera.lookAt(scene.position);
+
+  renderer.render(scene,camera);
+})();
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// ═══════════════════════════════════════
+// Auth logic
+// ═══════════════════════════════════════
+const API = window.location.origin;
+
+function switchTab(t){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===(t==='login'?0:1)));
+  document.getElementById('sec-login').classList.toggle('active',t==='login');
+  document.getElementById('sec-register').classList.toggle('active',t==='register');
+}
+
+function fillDemo(){
+  document.getElementById('login-email').value='admin@apis.com';
+  document.getElementById('login-pass').value='admin123';
+  switchTab('login');
+}
+
+function setLoading(btnId,on){
+  const b=document.getElementById(btnId);
+  b.disabled=on;
+  b.innerHTML=on?'<span class="spinner"></span>Loading...':
+    (btnId==='login-btn'?'Sign In to Dashboard':'Create Account');
+}
+
+async function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass =document.getElementById('login-pass').value;
+  const errEl=document.getElementById('login-err');
+  errEl.style.display='none';
+  if(!email||!pass){errEl.textContent='Please fill all fields.';errEl.style.display='block';return;}
+  setLoading('login-btn',true);
+  try{
+    const r=await fetch(`${API}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const d=await r.json();
+    if(!r.ok){errEl.textContent=d.error||'Login failed';errEl.style.display='block';return;}
+    localStorage.setItem('token',d.token);
+    localStorage.setItem('userName',d.name);
+    localStorage.setItem('userEmail',d.email);
+    window.location.href='/dashboard?token='+d.token;
+  }catch(e){errEl.textContent='Cannot connect to server. Is it running?';errEl.style.display='block';}
+  finally{setLoading('login-btn',false);}
+}
+
+async function doRegister(){
+  const name =document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pass =document.getElementById('reg-pass').value;
+  const errEl=document.getElementById('reg-err');
+  const okEl =document.getElementById('reg-ok');
+  errEl.style.display='none'; okEl.style.display='none';
+  if(!name||!email||!pass){errEl.textContent='Please fill all fields.';errEl.style.display='block';return;}
+  setLoading('reg-btn',true);
+  try{
+    const r=await fetch(`${API}/api/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pass})});
+    const d=await r.json();
+    if(!r.ok){errEl.textContent=d.error||'Registration failed';errEl.style.display='block';return;}
+    localStorage.setItem('token',d.token);
+    localStorage.setItem('userName',d.name);
+    okEl.textContent='Account created! Redirecting...';okEl.style.display='block';
+    setTimeout(()=>window.location.href='/dashboard?token='+d.token,800);
+  }catch(e){errEl.textContent='Cannot connect to server.';errEl.style.display='block';}
+  finally{setLoading('reg-btn',false);}
+}
+
+// Enter key submit
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('sec-login').classList.contains('active'))doLogin();
+    else doRegister();
+  }
+});
+// Auto-fill if already logged in
+if(localStorage.getItem('token')) window.location.href='/dashboard?token='+localStorage.getItem('token');
+</script>
+</body>
+</html>
